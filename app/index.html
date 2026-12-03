@@ -141,6 +141,10 @@ ol.steps{margin:4px 0 0 18px;color:var(--muto);font-size:13.5px;line-height:1.6}
 .plist{background:#fff;border:1px solid var(--ghiaccio);border-radius:16px;padding:4px 12px;max-height:50vh;overflow:auto;margin:6px 0 14px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--abisso);line-height:1.45;margin:0 0 14px}
 .consent input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--maro)}
+.newoff{margin-bottom:16px}
+.f input[type=date]{min-height:50px}
+.hint{font-size:13px;color:var(--muto);line-height:1.5;margin:0 0 12px}
+.warn{background:#fff6dd;border:1.5px solid var(--giallo);border-radius:14px;padding:12px 14px;font-size:13.5px;color:#5c4400;line-height:1.5;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -204,6 +208,7 @@ ol.steps{margin:4px 0 0 18px;color:var(--muto);font-size:13.5px;line-height:1.6}
         <h3>2. Aggiungili alla lista broadcast</h3>
         <p>Su WhatsApp Business apri la lista "Clienti Maro Gel" e aggiungi questi nomi. Le offerte arrivano solo a chi è nella lista.</p>
         <div class="big" id="nLista">0</div>
+        <p class="hint" id="infoListe"></p>
         <div class="names" id="namesLista"></div>
         <button class="btn lite" id="okLista">Li ho aggiunti alla lista</button>
         <ol class="steps" style="margin-top:14px">
@@ -216,6 +221,8 @@ ol.steps{margin:4px 0 0 18px;color:var(--muto);font-size:13.5px;line-height:1.6}
 
     <!-- OFFERTE -->
     <section id="v-offerte" class="hidden">
+      <button class="btn newoff" id="nuovaOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuova offerta</button>
+      <div id="listeWarn"></div>
       <div id="pronte"></div>
       <h2 style="margin-top:26px">Offerte già mandate</h2>
       <div class="list" id="storico"></div>
@@ -354,6 +361,7 @@ $('fab').addEventListener('click',function(){
 function rRubrica(){
   var a=attivi(), r=a.filter(function(c){return !c.in_rubrica}), l=a.filter(function(c){return c.in_rubrica&&!c.in_lista});
   $('nRub').textContent=r.length;$('nLista').textContent=l.length;
+  var tot=a.length,nl=Math.ceil(tot/256);$('infoListe').textContent=tot+' iscritti attivi: servono '+nl+(nl===1?' lista broadcast':' liste broadcast')+' (massimo 256 persone ciascuna). Chiamale "Clienti Maro Gel 1", "Clienti Maro Gel 2"…';
   $('namesRub').innerHTML=r.slice(0,40).map(function(c){return '<span>'+esc(c.nome)+'</span>'}).join('')+(r.length>40?'<span>+'+(r.length-40)+'</span>':'');
   $('namesLista').innerHTML=l.map(function(c){return '<span>'+esc(c.nome)+'</span>'}).join('');
   $('dlVcf').disabled=!r.length;$('okRub').disabled=!r.length;$('okLista').disabled=!l.length;
@@ -443,21 +451,51 @@ function testoOfferta(o){var t=(o.testo||'').trim();
 function rOfferte(){
   var pr=OFF.filter(function(o){return o.stato==='pronta'}), inv=OFF.filter(function(o){return o.stato!=='pronta'});
   var nl=attivi().filter(function(c){return c.in_lista}).length;
+  var tot=attivi().length,nListe=Math.max(1,Math.ceil(tot/256));
+  $('listeWarn').innerHTML=nl===0&&tot>0?'<div class="warn"><b>Prima di mandare:</b> nessun cliente è ancora nella lista broadcast di WhatsApp. Vai nella scheda <b>Rubrica</b>, salvali in rubrica e aggiungili alla lista (servono '+nListe+(nListe===1?' lista':' liste')+').</div>':'';
   $('pronte').innerHTML=pr.length?pr.map(function(o){return '<div class="card offerta" data-id="'+o.id+'">'+
      (o.immagine_url?'<img class="flyer" src="'+esc(o.immagine_url)+'" alt="Volantino '+esc(o.titolo)+'">':'')+
-     '<h3>'+esc(o.titolo)+'</h3><p>Pronta da mandare alla lista "Clienti Maro Gel" ('+nl+' persone).</p>'+
+     '<h3>'+esc(o.titolo)+'</h3><p>Tocca "Manda su WhatsApp": si apre WhatsApp con volantino e testo già pronti, scegli la lista "Clienti Maro Gel"'+(nListe>1?' (ripeti per ciascuna delle '+nListe+' liste)':'')+' e premi invio. Nelle liste ci sono ora '+nl+' persone.</p>'+
      '<div class="preview">'+esc(testoOfferta(o))+'</div>'+
      '<div class="stack"><button class="btn wa" data-send><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Manda su WhatsApp</button>'+
      '<button class="btn lite" data-copy>Copia solo il testo</button>'+
-     (o.immagine_url?'<a class="btn lite" href="'+esc(o.immagine_url)+'" download target="_blank" rel="noopener">Scarica il volantino</a>':'')+'</div></div>'}).join('')
+     (o.immagine_url?'<a class="btn lite" href="'+esc(o.immagine_url)+'" download="Offerte-MaroGel.jpg">Scarica il volantino</a>':'')+'<button class="lnk danger" data-del>Elimina questa offerta</button></div></div>'}).join('')
     :'<div class="card"><h3>Nessuna offerta da mandare</h3><p>Il volantino e il testo dell\'offerta li prepariamo noi: appena è pronta compare qui, e la mandi con un tocco.</p></div>';
   $('storico').innerHTML=inv.length?inv.map(function(o){return '<div class="item"><span class="t"><b>'+esc(o.titolo)+'</b><span>'+(o.inviata_at?'Mandata il '+new Date(o.inviata_at).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'')+(o.destinatari!=null?' a '+o.destinatari+' persone':'')+'</span></span></div>'}).join(''):'<div class="empty">Qui trovi le offerte già mandate.</div>';
   $('pronte').querySelectorAll('.offerta').forEach(function(card){
     var o=OFF.find(function(x){return x.id===card.dataset.id});
     card.querySelector('[data-copy]').addEventListener('click',function(){copia(testoOfferta(o))});
     card.querySelector('[data-send]').addEventListener('click',function(){manda(o)});
+    card.querySelector('[data-del]').addEventListener('click',function(){if(!confirm('Eliminare questa offerta?'))return;
+      rpc('marogel_offerta_elimina',{p_pin:PIN,p_id:o.id}).then(function(){toast('Offerta eliminata');carica()}).catch(function(e){toast(e.message)})});
   });
 }
+/* NUOVA OFFERTA */
+var IMG=null;
+function riduci(file){return new Promise(function(ok,ko){var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){var M=1400,w=img.width,h=img.height,k=Math.min(1,M/Math.max(w,h));
+    var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);var q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};
+  img.onerror=function(){URL.revokeObjectURL(u);ko(new Error('Immagine non leggibile'))};img.src=u})}
+$('nuovaOff').addEventListener('click',function(){
+  IMG=null;
+  apri('<h2>Nuova offerta</h2><p class="sub">Carica il volantino, scrivi il messaggio e salva: poi la mandi su WhatsApp alla tua lista.</p>'+
+   '<form id="of"><label class="photo" for="oImg" id="oPh"><span class="ph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>Carica il volantino</b><small>Foto o immagine dalla galleria</small></span></label>'+
+   '<input id="oImg" type="file" accept="image/*" hidden><div style="height:12px"></div>'+
+   '<label class="f"><span>Titolo</span><input id="oTit" placeholder="Es. Super Offerte di dicembre" required maxlength="80"></label>'+
+   '<label class="f"><span>Messaggio per i clienti</span><textarea id="oTxt" placeholder="Es. 🐟 Offerte di dicembre da Maro Gel!&#10;Calamaro U10 1 kg a 13,90 €&#10;Ti aspettiamo in via Campanella 68."></textarea></label>'+
+   '<label class="f"><span>Valide fino al (facoltativo)</span><input id="oScad" type="date"></label>'+
+   '<button class="btn" id="oGo" type="submit">Salva offerta</button></form>');
+  $('oImg').addEventListener('change',function(){var f=this.files[0];if(!f)return;
+    riduci(f).then(function(d){IMG=d;$('oPh').innerHTML='<img src="'+d+'" alt=""><span><b>Volantino caricato</b><small>Tocca per cambiarlo</small></span>'}).catch(function(e){toast(e.message)})});
+  $('of').addEventListener('submit',function(e){e.preventDefault();
+    if(!IMG&&!$('oTxt').value.trim()){toast('Carica il volantino o scrivi il messaggio');return}
+    var b=$('oGo');b.disabled=true;b.textContent='Salvo…';
+    rpc('marogel_offerta_crea',{p_pin:PIN,p_titolo:$('oTit').value,p_testo:$('oTxt').value,p_scadenza:$('oScad').value||null,p_immagine:IMG})
+    .then(function(){chiudi();toast('Offerta pronta da mandare');return carica()}).catch(function(e){b.disabled=false;b.textContent='Salva offerta';toast(e.message)})});
+});
+
 function manda(o){
   var t=testoOfferta(o);
   function fallback(){copia(t);window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');setTimeout(function(){conferma(o)},800)}
