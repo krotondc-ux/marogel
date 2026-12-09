@@ -554,7 +554,7 @@ function rListino(){
     $('lFonti').innerHTML=r.length?r.map(function(x){return '<div class="item"><span class="t"><b>'+esc(FONTI[x.fonte]||x.fonte)+'</b><span>'+x.visite+' visite · '+x.download+' download</span></span></div>'}).join(''):'<div class="empty">Ancora nessuna visita.</div>';
   }).catch(function(){});
 }
-$('lCopia').addEventListener('click',function(){copia('https://krotondc-ux.github.io/marogel/listino/?src=whatsapp')});
+$('lCopia').addEventListener('click',function(){copia('https://marogel.netlify.app/listino/?src=whatsapp')});
 function rNumeri(){
   rListino();
   var a=attivi(),now=Date.now(),wk=7*864e5;
