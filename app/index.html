@@ -279,7 +279,7 @@ function toast(m){var t=document.createElement('div');t.className='toast';t.text
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmtTel(t){t=String(t||'');if(t.indexOf('39')===0&&t.length===12)return t.slice(2,5)+' '+t.slice(5,8)+' '+t.slice(8);return '+'+t}
 function fmtData(d){var x=new Date(d);return x.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}
-function fonteLbl(f){return f==='nfc'?'Statuina':f==='manuale'?'A mano':f==='sito'?'Sito':f}
+function fonteLbl(f){return f==='nfc'?'Statuina':f==='manuale'?'A mano':f==='sito'?'Sito':f==='qr'?'QR in negozio':f==='listino'?'Listino online':f}
 
 /* LOGIN */
 function entra(pin,silent){

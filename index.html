@@ -170,7 +170,7 @@ footer img{width:70px;margin:14px auto 0;display:block;opacity:.9}
     if(nome.length<2)return show('Scrivi il tuo nome.');
     if(tel.length<11||tel.length>13)return show('Il numero non sembra giusto: controlla le cifre.');
     if(!f.consenso.checked)return show('Spunta la casella per ricevere le offerte.');
-    var msg='Ciao Maro Gel! Sono '+nome+' e voglio ricevere le vostre offerte su WhatsApp (iscrizione da '+(src==='nfc'?'statuina in negozio':'sito')+')';
+    var msg='Ciao Maro Gel! Sono '+nome+' e voglio ricevere le vostre offerte su WhatsApp (iscrizione da '+(src==='nfc'?'statuina in negozio':src==='qr'?'QR in negozio':src==='listino'?'listino online':'sito')+')';
     var wa='https://wa.me/'+NUM+'?text='+encodeURIComponent(msg);
     document.getElementById('waAgain').href=wa;
     var btn=document.getElementById('go');btn.disabled=true;
