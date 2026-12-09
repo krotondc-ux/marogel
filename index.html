@@ -120,9 +120,11 @@ footer img{width:70px;margin:14px auto 0;display:block;opacity:.9}
     </div>
     <div class="done" id="okBox" aria-live="polite">
       <div class="big">🎉</div>
-      <h2>Manca solo l'invio!</h2>
-      <p class="lead">Si sta aprendo WhatsApp con il messaggio già scritto: premi invia e sei iscritto. Poi salva il nostro numero qui sotto, altrimenti le offerte non ti arrivano.</p>
-      <a class="cta" id="waAgain" href="#">Apri WhatsApp</a>
+      <h2>Ultimi 2 tocchi!</h2>
+      <p class="lead">Per ricevere le offerte servono entrambi i passaggi.</p>
+      <a class="cta" id="vcf2" href="marogel.vcf">1 · Salva il numero di Maro Gel</a>
+      <a class="cta" id="waAgain" href="#" style="margin-top:10px">2 · Invia il messaggio su WhatsApp</a>
+      <p class="lead" style="margin-top:12px;font-size:13px">Se non salvi il numero, le offerte non ti arrivano.</p>
     </div>
   </section>
 
@@ -176,7 +178,7 @@ footer img{width:70px;margin:14px auto 0;display:block;opacity:.9}
       document.getElementById('formBox').style.display='none';
       document.getElementById('okBox').style.display='block';
       document.getElementById('okBox').scrollIntoView({behavior:'smooth',block:'start'});
-      setTimeout(function(){location.href=wa;},900);}
+      var sv=document.querySelector('.save');if(sv)sv.style.display='none';}
     setTimeout(vai,3000);
     fetch(SB+'/rest/v1/rpc/marogel_iscrivi',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},
       body:JSON.stringify({p_nome:nome,p_tel:tel,p_fonte:src,p_consenso:true})}).catch(function(){}).then(vai);
